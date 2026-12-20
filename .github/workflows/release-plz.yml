@@ -35,6 +35,11 @@ jobs:
       group: release-plz
       cancel-in-progress: false
     steps:
+      # No test here: it would spend the account's token on a real runner every run.
+      # onevcs's actions/github-usage/test/action.test.mjs at this release proves the
+      # recording; a one-time run of its entry points, quoted in the dispatch report, proved adoption.
+      - uses: nickderobertis/onevcs/actions/github-usage@v0.76.1
+
       - uses: actions/checkout@v4
         with:
           # Full history + tags are required to diff against the last release.
