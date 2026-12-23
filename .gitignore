@@ -15,6 +15,10 @@ node_modules/
 # the carrier package's committed JS launcher (packages/<carrier>/bin/) is kept.
 /packages/allowlister-terminal-approval-plugin-*/bin/
 
+# Budget check reports (`onebudgetspec check --save-results`), which CI uploads
+# for the budget-results job; see .github/budget-results.json.
+/budget-reports/
+
 # Coverage / profiling artifacts
 *.profraw
 /lcov.info

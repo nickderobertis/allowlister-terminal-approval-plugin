@@ -1,0 +1,40 @@
+# Saves each push to main's budget results, the base history pull requests
+# compare against. It lives apart from ci.yml because ci.yml cancels a push's run
+# when the next push arrives, and the result would go with it: here every push
+# commit has a concurrency group of its own, at the workflow and at the job. It
+# needs no other job, because a push takes the merged pull request's figures.
+name: Budget history
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: budget-history-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  budget-results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    concurrency:
+      group: budget-results-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      # Full history: onevcs proves each saved base commit's ancestry from it.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: nickderobertis/onebudgetspec-github-action@v0.5.0
+        with:
+          token: ${{ github.token }}
+          collect-only: true
+          budget-files: .github/budgets.yaml,pool-maintenance/budgets.yaml
+          saved-results-artifacts: budget-check-results-*
