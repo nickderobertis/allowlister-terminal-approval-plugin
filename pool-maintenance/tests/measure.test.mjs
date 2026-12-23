@@ -72,6 +72,9 @@ function scratchRoot() {
   mkdirSync(join(root, "src"));
   mkdirSync(join(root, "bin"));
   copyFileSync(join(repo, "justfile"), join(root, "justfile"));
+  // The repository's pinned toolchain, so the fixture builds the layout the gate's
+  // build (and so the measurement) sees, not the runner's default stable's.
+  copyFileSync(join(repo, "rust-toolchain.toml"), join(root, "rust-toolchain.toml"));
   copyFileSync(join(repo, "pool-maintenance/measure.sh"), join(root, "pool-maintenance/measure.sh"));
   writeFileSync(join(root, "Cargo.toml"), '[package]\nname = "fixture"\nversion = "0.0.0"\nedition = "2021"\n\n[workspace]\n');
   writeFileSync(join(root, "src/lib.rs"), "pub fn answer() -> u32 { 42 }\n");

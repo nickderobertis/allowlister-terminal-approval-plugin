@@ -22,8 +22,11 @@
         "test"
       ],
       "cache": false,
+      "outputs": [
+        "{workspaceRoot}/budget-reports/github-workflows-budgets.json"
+      ],
       "options": {
-        "command": "node .github/tooling/node_modules/@onebudgetspec/cli/bin/onebudgetspec.js check .github/budgets.yaml"
+        "command": "node .github/tooling/node_modules/@onebudgetspec/cli/bin/onebudgetspec.js check .github/budgets.yaml --save-results budget-reports/github-workflows-budgets.json"
       }
     },
     "lint": {

@@ -45,8 +45,11 @@
     },
     "budgets-host": {
       "executor": "nx:run-commands",
+      "outputs": [
+        "{workspaceRoot}/budget-reports/pool-maintenance-budgets-host.json"
+      ],
       "options": {
-        "command": "npm ci --prefix .github/tooling --ignore-scripts && node .github/tooling/node_modules/@onebudgetspec/cli/bin/onebudgetspec.js check pool-maintenance/budgets.yaml --label host"
+        "command": "npm ci --prefix .github/tooling --ignore-scripts && node .github/tooling/node_modules/@onebudgetspec/cli/bin/onebudgetspec.js check pool-maintenance/budgets.yaml --label host --save-results budget-reports/pool-maintenance-budgets-host.json"
       }
     }
   }

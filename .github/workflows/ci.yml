@@ -96,6 +96,16 @@ jobs:
           TIER: ${{ steps.tier.outputs.tier }}
           NX_BASE: ${{ steps.tier.outputs.base }}
         run: just check "$TIER"
+      # The macOS counts' saved report (.github/budget-results.json), uploaded
+      # whatever the gate said. Linux x86_64 is the one system their history
+      # takes; the other legs still check their own limits.
+      - name: Upload budget results
+        if: always() && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: budget-check-results-test
+          path: budget-reports/
+          if-no-files-found: ignore
 
   # llmlint: ignore-block[no_second_broader_sweep_over_an_already_gated_commit] this job runs no gating target and no sweep: only pool-maintenance:budgets-host, one host budget measurement that the declared-maintenance task requires on the release PR after its gate; its two builds construct the superseded-build workload the timed pruner pass removes, and the figure is that pass alone.
   # The pool-maintenance pass-time budget (pool-maintenance/budgets.yaml) builds
@@ -135,7 +145,45 @@ jobs:
       - name: Pool-maintenance budget
         if: steps.tier.outputs.tier == 'all'
         run: just pool-maintenance-budget
+      # Its saved report, uploaded also when the budget fails; on other events
+      # nothing was measured, so nothing is uploaded.
+      - name: Upload budget results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: budget-check-results-pool-maintenance-budget
+          path: budget-reports/
+          if-no-files-found: ignore
   # llmlint: ignore-end[no_second_broader_sweep_over_an_already_gated_commit]
+
+  # Collects the budget reports the jobs above saved, on every pull request,
+  # whatever those jobs ended with. It runs no budget command and fails on no
+  # budget, so no required check waits for it. Pushes to main collect in
+  # budget-history.yml, where no later push cancels the run.
+  budget-results:
+    needs: [test, pool-maintenance-budget]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    # One comment writer per pull request; the host has no atomic comment create.
+    concurrency:
+      group: budget-results-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: false
+    steps:
+      # Full history: onevcs proves each saved base commit's ancestry from it.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: nickderobertis/onebudgetspec-github-action@v0.5.0
+        with:
+          token: ${{ github.token }}
+          collect-only: true
+          budget-files: .github/budgets.yaml,pool-maintenance/budgets.yaml
+          saved-results-artifacts: budget-check-results-*
 
   macos-test:
     name: macOS PR proof

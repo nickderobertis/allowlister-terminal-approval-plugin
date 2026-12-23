@@ -1,0 +1,27 @@
+{
+  "//": "Every budget in this repository's budgets files, and where CI saves its result: the Nx target that measures it (with --save-results <report>), the just recipe that runs that target, and the job that runs the recipe and uploads the report as budget-check-results-<job>. A budget CI does not measure carries `notMeasured` with the reason instead. .github/tests/workflow-contract.test.mjs holds this list to the budgets files, Nx targets and workflows.",
+  "files": {
+    ".github/budgets.yaml": {
+      "allowlister-terminal-approval-plugin-macos-jobs-per-run": {
+        "target": "github-workflows:budgets",
+        "recipe": "check",
+        "report": "budget-reports/github-workflows-budgets.json",
+        "job": "test"
+      },
+      "allowlister-terminal-approval-plugin-macos-runs-per-change": {
+        "target": "github-workflows:budgets",
+        "recipe": "check",
+        "report": "budget-reports/github-workflows-budgets.json",
+        "job": "test"
+      }
+    },
+    "pool-maintenance/budgets.yaml": {
+      "allowlister-terminal-approval-plugin-pool-maintenance-seconds": {
+        "target": "pool-maintenance:budgets-host",
+        "recipe": "pool-maintenance-budget",
+        "report": "budget-reports/pool-maintenance-budgets-host.json",
+        "job": "pool-maintenance-budget"
+      }
+    }
+  }
+}
