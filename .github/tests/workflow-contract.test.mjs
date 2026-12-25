@@ -542,7 +542,7 @@ test("notignored is its own workflow and job, reports no contract context, and s
 // budgets files, project.json targets, justfile and workflows; the planted cases
 // below each break one link and prove the check names it.
 
-const COLLECTOR_ACTION = "nickderobertis/onebudgetspec-github-action@v0.5.0";
+const COLLECTOR_ACTION = "nickderobertis/onebudgetspec-github-action@v1";
 const COLLECTOR_PERMISSIONS = {
   contents: "read",
   actions: "read",
@@ -847,6 +847,10 @@ test("the budget wiring check names each planted break", () => {
     "a collector that runs budgets": [
       (s) => { s.workflows["ci.yml"].jobs["budget-results"].steps.find((x) => x.uses === COLLECTOR_ACTION).with["collect-only"] = false; },
       /ci\.yml budget-results: is not collect-only/,
+    ],
+    "a collector on a branch of the action": [
+      (s) => { ciJob(s, "budget-results").steps.find((x) => x.uses === COLLECTOR_ACTION).uses = "nickderobertis/onebudgetspec-github-action@main"; },
+      /ci\.yml budget-results: does not use nickderobertis\/onebudgetspec-github-action@v1$/,
     ],
     "a collector that does not read an upload": [
       (s) => { pushJob(s).steps.find((x) => x.uses === COLLECTOR_ACTION).with["saved-results-artifacts"] = "budget-check-results-test"; },
